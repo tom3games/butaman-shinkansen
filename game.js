@@ -131,7 +131,7 @@
     $('howT').textContent = t.howTitle; $('bHowClose').textContent = t.close; $('holdTxt').textContent = t.hold
     $('howList').innerHTML = t.howBody.map(r => `<div><b>${r[0]}</b><span>${r[1]}</span></div>`).join('')
     $('howCred').textContent = t.credits
-    $('bAgain').textContent = t.again; $('bPost').textContent = t.post
+    $('bAgain').textContent = t.again; $('bPost').setAttribute('aria-label', t.post)
     const b = store.get('best', null); $('tBest').textContent = b != null ? `${t.best} ${t.bunsOf(b, D.buns)}` : ''
   }
   function buildRoute() {
