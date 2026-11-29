@@ -24,9 +24,9 @@
   --maru:"Zen Maru Gothic","Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif;--dot:"DotGothic16",monospace}
 *{box-sizing:border-box;margin:0;padding:0}
 html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%;background:var(--wall)}
-body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;font-family:var(--maru);color:var(--ink);overflow:hidden;height:100svh;background:transparent}
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;font-family:var(--maru);color:var(--ink);overflow:hidden;height:100%;background:transparent}
 button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-.view{position:fixed;inset:0;height:100svh;overflow:hidden;z-index:2;background:var(--wall)}
+.view{position:fixed;inset:0;height:100%;overflow:hidden;z-index:2;background:var(--wall)}
 .wrap{position:relative;height:100%;max-width:480px;margin:0 auto}
 .led{font-family:var(--dot);color:var(--led);text-shadow:0 0 6px rgba(255,150,30,.6)}
 #loading{position:fixed;inset:0;z-index:90;background:var(--wall);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;transition:opacity .35s}
@@ -183,6 +183,7 @@ html.tm-adlift #rSub{margin-top:4px}
   #rFace{height:84px;top:-46px}
   #rBtns{margin-top:8px}
 }
+html{height:100%}
 </style>
 </head>
 <body>
