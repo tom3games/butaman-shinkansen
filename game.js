@@ -131,7 +131,7 @@
     $('howT').textContent = t.howTitle; $('bHowClose').textContent = t.close; $('holdTxt').textContent = t.hold
     $('howList').innerHTML = t.howBody.map(r => `<div><b>${r[0]}</b><span>${r[1]}</span></div>`).join('')
     $('howCred').textContent = t.credits
-    $('bAgain').textContent = t.again; $('bPost').textContent = t.post; $('bSave').textContent = t.save
+    $('bAgain').textContent = t.again; $('bPost').textContent = t.post
     const b = store.get('best', null); $('tBest').textContent = b != null ? `${t.best} ${t.bunsOf(b, D.buns)}` : ''
   }
   function buildRoute() {
@@ -205,22 +205,6 @@
     const e = S.end; if (!e) return
     const u = 'https://x.com/intent/post?text=' + encodeURIComponent(L().postText(e.buns, rankOf(e.buns), e.close)) + '&url=' + encodeURIComponent('https://tom3games.com/play/butaman-shinkansen/')
     window.open(u, '_blank', 'noopener')
-  }
-  function save() {
-    const e = S.end, t = L(); if (!e) return
-    const c = document.createElement('canvas'); c.width = 1080; c.height = 1080; const g = c.getContext('2d')
-    g.fillStyle = '#ece7dc'; g.fillRect(0, 0, 1080, 1080)
-    g.save(); g.translate(540, 540); g.rotate(-0.03)
-    g.fillStyle = '#d9ecf3'; g.fillRect(-440, -300, 880, 600)
-    g.fillStyle = '#2b2622'; g.font = '900 64px "Zen Maru Gothic",sans-serif'; g.textAlign = 'center'
-    g.fillText(`${t.from} → ${e.kind === 'caught' ? e.where : t.to}`, 0, -170)
-    g.font = '900 96px "Zen Maru Gothic",sans-serif'; g.fillStyle = '#1f427a'; g.fillText(rankOf(e.buns), 0, 10)
-    g.font = '900 52px "Zen Maru Gothic",sans-serif'; g.fillStyle = '#2b2622'; g.fillText(`${t.bunsOf(e.buns, D.buns)}  ${t.close2(e.close)}`, 0, 120)
-    g.strokeStyle = '#c8402e'; g.lineWidth = 10; g.beginPath(); g.arc(300, -200, 90, 0, 7); g.stroke()
-    g.fillStyle = '#c8402e'; g.font = '900 40px "Zen Maru Gothic",sans-serif'; g.fillText(e.kind === 'win' ? t.resWin : e.kind === 'caught' ? t.resCaught : t.resLate, 300, -186)
-    g.restore()
-    g.fillStyle = '#5c544b'; g.font = '700 34px "Zen Maru Gothic",sans-serif'; g.textAlign = 'left'; g.fillText(lang === 'ja' ? '新幹線で豚まんを食べたい  tom3games.com' : 'Pork Buns on the Bullet Train  tom3games.com', 70, 1010)
-    c.toBlob(b => { if (!b) return; const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'butaman-shinkansen.png'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove() }, 1000) }, 'image/png')
   }
 
   // ---------- 1コマ ----------
@@ -406,7 +390,7 @@
   $('vHow').addEventListener('click', e => { if (e.target.id === 'vHow') $('vHow').hidden = true })
   $('bLang').addEventListener('click', () => { lang = lang === 'ja' ? 'en' : 'ja'; store.set('lang', lang); applyLang() })
   $('bMute').addEventListener('click', toggleMute); $('bMute2').addEventListener('click', toggleMute)
-  $('bPost').addEventListener('click', post); $('bSave').addEventListener('click', save)
+  $('bPost').addEventListener('click', post)
   document.addEventListener('pointerdown', () => Snd.init(), { passive: true })
 
   drawMute(); applyLang(); show('vTitle'); requestAnimationFrame(frame)
