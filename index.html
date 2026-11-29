@@ -142,6 +142,11 @@ button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer
 #bAgain{min-width:220px;height:56px;border-radius:28px;background:var(--seat);color:#fff;font-weight:900;font-size:19px;box-shadow:0 5px 0 var(--seatD)}
 #bAgain:active{transform:translateY(4px);box-shadow:0 1px 0 var(--seatD)}
 #rSub{display:flex;gap:8px;margin-top:12px}
+/* 広告を出す時だけ（横丁が html に tm-adlift を付ける）: 切符と余白を詰めて広告の場所をあける */
+html.tm-adlift #vRes .wrap{padding-top:calc(10px + env(safe-area-inset-top))}
+html.tm-adlift #tk{padding:10px 14px}
+html.tm-adlift #rBtns{margin-top:10px}
+html.tm-adlift #rSub{margin-top:4px}
 #rSub button{min-height:44px;padding:0 14px;border-radius:22px;font-size:14px;font-weight:700;color:#5c544b;background:rgba(0,0,0,.06)}
 #vHow{z-index:20;background:rgba(30,26,22,.7);display:flex;align-items:center;justify-content:center;padding:16px}
 #howCard{background:#fff;border-radius:8px;max-width:420px;width:100%;padding:18px;display:flex;flex-direction:column}
