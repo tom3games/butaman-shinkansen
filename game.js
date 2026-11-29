@@ -127,7 +127,7 @@
     const t = L(); document.documentElement.lang = lang
     $('tT1').textContent = t.title1; $('tT2').textContent = t.title2; $('tSub').textContent = t.sub
     $('tStart').textContent = t.start; $('tTk').innerHTML = `${t.ticket}<br>${t.from}→${t.to}`
-    $('bHow').textContent = t.how; $('bLang').textContent = t.lang; $('loadTxt').textContent = t.loading
+    $('bHow').setAttribute('aria-label', t.how); $('bLang').textContent = t.lang; $('loadTxt').textContent = t.loading
     $('howT').textContent = t.howTitle; $('bHowClose').textContent = t.close; $('holdTxt').textContent = t.hold
     $('howList').innerHTML = t.howBody.map(r => `<div><b>${r[0]}</b><span>${r[1]}</span></div>`).join('')
     $('howCred').textContent = t.credits
