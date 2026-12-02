@@ -13,8 +13,10 @@
   let TOTAL_BITES = D.buns * D.bitesPerBun
   const store = { get(k, d) { try { const v = localStorage.getItem('bs_' + k); return v == null ? d : JSON.parse(v) } catch (e) { return d } }, set(k, v) { try { localStorage.setItem('bs_' + k, JSON.stringify(v)) } catch (e) {} } }
   const qs = new URLSearchParams(location.search)
-  let lang = qs.get('lang') || store.get('lang', null) || ((navigator.language || 'ja').startsWith('ja') ? 'ja' : 'en')
-  if (lang !== 'ja' && lang !== 'en') lang = 'ja'
+  const nl = (navigator.language || 'ja').slice(0, 2)
+  let lang = qs.get('lang') || store.get('lang', null) || (nl === 'ja' ? 'ja' : nl === 'ko' ? 'ko' : 'en')
+  if (lang !== 'ja' && lang !== 'en' && lang !== 'ko') lang = 'ja'
+  const nm = o => o[lang] ?? o.en
   const L = () => TXT[lang]
 
   // ---------- 音 ----------
@@ -123,11 +125,13 @@
   // ---------- 画面 ----------
   const views = ['vTitle', 'vPlay', 'vRes']
   function show(id) { for (const v of views) $(v).hidden = v !== id; S.view = id }
+  const ledSp = $('tLed').firstElementChild, ledOrig = ledSp.textContent
   function applyLang() {
     const t = L(); document.documentElement.lang = lang
+    ledSp.textContent = t.led || ledOrig
     $('tT1').textContent = t.title1; $('tT2').textContent = t.title2; $('tSub').textContent = t.sub
     $('tStart').textContent = t.start; $('tTk').innerHTML = `${t.ticket}<br>${t.from}→${t.to}`
-    $('bHow').setAttribute('aria-label', t.how); $('bLang').textContent = t.lang; $('loadTxt').textContent = t.loading
+    $('bHow').setAttribute('aria-label', t.how); lm.refresh(); $('loadTxt').textContent = t.loading
     $('howT').textContent = t.howTitle; $('bHowClose').textContent = t.close; $('holdTxt').textContent = t.hold
     $('howList').innerHTML = t.howBody.map(r => `<div><b>${r[0]}</b><span>${r[1]}</span></div>`).join('')
     $('howCred').textContent = t.credits
@@ -166,7 +170,7 @@
   function evText(s, ms = 1800) { const e = $('ev'); e.textContent = s; e.classList.add('on'); clearTimeout(evText.tm); evText.tm = setTimeout(() => e.classList.remove('on'), ms) }
   function bumpBox() { const b = $('box'); b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump') }
   function regionAt(t) {
-    const names = lang === 'ja' ? ['京都', '米原', '浜松', '静岡', '新横浜', '品川'] : ['Kyoto', 'Maibara', 'Hamamatsu', 'Shizuoka', 'Shin-Yokohama', 'Shinagawa']
+    const names = ({ ja: ['京都', '米原', '浜松', '静岡', '新横浜', '品川'], ko: ['교토', '마이바라', '하마마쓰', '시즈오카', '신요코하마', '시나가와'] })[lang] || ['Kyoto', 'Maibara', 'Hamamatsu', 'Shizuoka', 'Shin-Yokohama', 'Shinagawa']
     const cut = [14, 40, 60, 78, 92, 101]; return names[cut.findIndex(c => t < c)]
   }
   function finish(kind, by) {
@@ -182,7 +186,7 @@
       if (by === 'kid') { say(L().kidCaught, 2200); setTimeout(() => { S.nb.st = 'angry'; say(L().caught, 1300) }, 1300) }
       else { say(L().caught, 1500); setTimeout(() => { say(L().warn, 1500); Snd.play('grunt', { vol: .6, rate: .8 }) }, 1500) }
       setTimeout(showResult, 3300)
-    } else { setTimeout(showResult, kind === 'win' ? 900 : 1200); if (kind === 'late') { Snd.play('chime', { vol: .7 }); evText(`${L().arrive} ${lang === 'ja' ? '東京' : 'Tokyo'}`) } }
+    } else { setTimeout(showResult, kind === 'win' ? 900 : 1200); if (kind === 'late') { Snd.play('chime', { vol: .7 }); evText(`${L().arrive} ${({ ja: '東京', ko: '도쿄' })[lang] || 'Tokyo'}`) } }
   }
   function rankOf(b) { let r = L().ranks[0][1]; for (const [m, n] of L().ranks) if (b >= m) r = n; return r }
   function showResult() {
@@ -194,7 +198,7 @@
     $('rTk').textContent = t.ticket; $('rFrom').textContent = t.from; $('rTo').textContent = e.kind === 'caught' ? e.where : t.to
     const d = new Date(); $('rDate').textContent = `${d.getMonth() + 1}.${d.getDate()}`
     $('rBuns').innerHTML = Array.from({ length: D.buns }, (_, i) => `<i class="${i < e.buns ? '' : 'no'}"></i>`).join('')
-    $('rNum').textContent = `${t.bunsOf(e.buns, D.buns)}　${t.close2(e.close)}`
+    $('rNum').textContent = `${t.bunsOf(e.buns, D.buns)}${lang === 'ko' ? ' ' : '　'}${t.close2(e.close)}`
     $('rRank').textContent = rankOf(e.buns)
     $('rWhere').textContent = e.kind === 'caught' ? `${t.where(e.where)} ${e.by === 'kid' ? t.kidCaught : t.caught}` : ''
     $('rFace').src = `img/me-${e.kind === 'win' ? 'safe' : e.kind === 'caught' ? 'caught' : 'normal'}.webp`
@@ -217,7 +221,7 @@
     if (S.bot) botThink(dt)
     for (const e of S.events) if (!e.shown && S.t >= e.t) {
       e.shown = true
-      if (e.k === 'door') { Snd.play('chime', { vol: .5 }); evText(`${lang === 'ja' ? e.st.ja : e.st.en}  ${L().ev.door}`) }
+      if (e.k === 'door') { Snd.play('chime', { vol: .5 }); evText(`${nm(e.st)}  ${L().ev.door}`) }
       else if (e.k === 'kid') {}
       else { evText(L().ev[e.k]); if (e.k === 'shumai') { Snd.play('paper', { vol: .7, rate: .8 }); setTimeout(() => say(L().blame, 1400), 900) } }
       if (e.k === 'cond') e.steps = 0
@@ -315,7 +319,7 @@
     const t = L()
     const next = D.stations.find(s => s.t > S.t) || D.stations[D.stations.length - 1]
     const near = next.t - S.t < 3
-    $('lNext').textContent = `${near ? t.arrive : t.next} ${lang === 'ja' ? next.ja : next.en}`
+    $('lNext').textContent = `${near ? t.arrive : t.next} ${nm(next)}`
     $('lClock').textContent = `${Math.floor(S.bites / D.bitesPerBun)}/${D.buns}`
     const rm = $('routeMe'); if (rm) rm.style.left = `calc(4px + ${prog()} * (100% - 8px))`
     $('count').textContent = `${Math.floor(S.bites / D.bitesPerBun)}/${D.buns}`
@@ -388,7 +392,7 @@
   $('bHow').addEventListener('click', () => { $('vHow').hidden = false })
   $('bHowClose').addEventListener('click', () => { $('vHow').hidden = true })
   $('vHow').addEventListener('click', e => { if (e.target.id === 'vHow') $('vHow').hidden = true })
-  $('bLang').addEventListener('click', () => { lang = lang === 'ja' ? 'en' : 'ja'; store.set('lang', lang); applyLang() })
+  const lm = LangMenu($('bLang'), { langs: ['ja', 'en', 'ko'], get: () => lang, set: l => { lang = l; store.set('lang', lang); applyLang() } })
   $('bMute').addEventListener('click', toggleMute); $('bMute2').addEventListener('click', toggleMute)
   $('bPost').addEventListener('click', post)
   document.addEventListener('pointerdown', () => Snd.init(), { passive: true })
